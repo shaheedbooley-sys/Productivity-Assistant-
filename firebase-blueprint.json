@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserWorkspacePrefs": {
+      "title": "UserWorkspacePrefs",
+      "description": "Private workspace preferences and default planning hours for a WorkWise AI user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning these preferences.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Preferred display name shown in the dashboard greeting.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "workingHoursStart": {
+          "type": "string",
+          "description": "Default daily work start time in HH:MM 24h format.",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "maxLength": 5
+        },
+        "workingHoursEnd": {
+          "type": "string",
+          "description": "Default daily work end time in HH:MM 24h format.",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "maxLength": 5
+        },
+        "defaultEmailTone": {
+          "type": "string",
+          "description": "Default tone selected in the Smart Email Generator.",
+          "enum": ["Formal", "Friendly", "Persuasive", "Professional", "Concise"]
+        },
+        "disclaimerAcknowledged": {
+          "type": "boolean",
+          "description": "Whether the user has acknowledged the Responsible AI notice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "workingHoursStart",
+        "workingHoursEnd",
+        "defaultEmailTone",
+        "disclaimerAcknowledged",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A workplace task managed in the AI Task Planner and Dashboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this task.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise task title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Task details or acceptance notes.",
+          "maxLength": 800
+        },
+        "deadline": {
+          "type": "string",
+          "description": "Target due date in YYYY-MM-DD format.",
+          "maxLength": 40
+        },
+        "estimatedMinutes": {
+          "type": "integer",
+          "description": "Estimated minutes required to complete the task."
+        },
+        "priority": {
+          "type": "string",
+          "description": "Assigned task priority level.",
+          "enum": ["high", "medium", "low"]
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state toggled by the user."
+        },
+        "scheduledSlot": {
+          "type": "string",
+          "description": "Recommended time window if scheduled.",
+          "maxLength": 80
+        },
+        "scheduledDay": {
+          "type": "string",
+          "description": "Recommended day label or date.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "deadline",
+        "estimatedMinutes",
+        "priority",
+        "completed",
+        "scheduledSlot",
+        "scheduledDay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "Non-sensitive summary log of recent AI productivity actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this activity entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tool": {
+          "type": "string",
+          "description": "Tool used to perform the action.",
+          "enum": ["email", "meeting", "planner"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Brief descriptive title of the action.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "detail": {
+          "type": "string",
+          "description": "Non-sensitive metadata summary (e.g. tone or task count).",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "tool", "title", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspacePrefs"
+      },
+      "description": "Private workspace preferences document keyed by the authenticated user ID."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/TaskItem"
+      },
+      "description": "User-owned workplace tasks synced between the Dashboard and AI Task Planner."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": {
+        "$ref": "#/entities/ActivityEntry"
+      },
+      "description": "Recent non-sensitive AI tool activity entries for the user."
+    }
+  }
+}
